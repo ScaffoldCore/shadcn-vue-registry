@@ -15,12 +15,18 @@
         "registry.json",
         "shadcn-vue-registry"
     ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.mts",
+            "import": "./dist/index.mjs"
+        }
+    },
     "main": "dist/index.mjs",
     "module": "dist/index.mjs",
     "types": "dist/index.d.mts",
     "bin": {
-        "svr": "src/bin/index.js",
-        "shadcn-vue-registry": "src/bin/index.js"
+        "svr": "./bin/index.js",
+        "shadcn-vue-registry": "./bin/index.js"
     },
     "files": [
         "dist"
