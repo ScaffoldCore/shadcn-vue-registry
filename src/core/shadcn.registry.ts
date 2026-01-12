@@ -74,3 +74,34 @@ export const generateShadcnRegistry = async (config: ResolveConfig): Promise<IRe
         items: registryItems,
     }
 }
+
+export const generateShadcnRegistryItems = async (config: ResolveConfig): Promise<object> => {
+    // 1. Load project configuration (components.json and package.json dependencies)
+    const { componentsJson, dependencies, devDependencies } = await loadProjectConfig(config.root, {
+        dependencies: config.dependencies,
+        devDependencies: config.devDependencies,
+    })
+    const { componentEntries } = discoverComponents(config)
+
+    return Promise.all(componentEntries.map((entry: ComponentEntry) => {
+        const { dir, files, isFileBased } = entry
+
+        // For file-based components, use file path instead of directory
+        const componentDir = isFileBased ? files[0]! : dir
+        const name = getComponentName(dir, files, isFileBased)
+
+        return processComponent(
+            componentDir,
+            files,
+            {
+                cwd: config.cwd,
+                dependencies,
+                devDependencies,
+                registries: componentsJson?.registries ?? {},
+                filePattern: config.scanPatterns?.filePattern,
+                content: true,
+            },
+            name,
+        )
+    }))
+}

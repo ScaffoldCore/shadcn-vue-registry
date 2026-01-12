@@ -1,5 +1,6 @@
 import type { IRegistryItemFileSchema, IRegistryItemsSchema } from '#/shadcn'
 import type { IComponentsRegistry } from '@/types'
+import { readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { globSync } from 'glob'
 import { VALID_EXTENSIONS } from '@/constant/comman'
@@ -21,6 +22,7 @@ export interface ProcessComponentConfig {
     devDependencies: string[]
     /** Components registry configuration */
     registries: IComponentsRegistry
+    content?: boolean
 }
 
 /**
@@ -48,9 +50,10 @@ export interface ProcessComponentConfig {
 export const processComponent = (
     dir: string,
     filesInDir: string[],
-    config: ProcessComponentConfig,
+    conf: ProcessComponentConfig,
     precomputedName?: string,
 ): IRegistryItemsSchema => {
+    const config = Object.assign(conf, { content: conf.content ?? false })
     // For file-based components, the dir is actually the file path
     // Extract the actual directory for path calculations
     const isFileBased = filesInDir.length === 1 && filesInDir[0] === dir
@@ -81,10 +84,16 @@ export const processComponent = (
         files: files.map((file) => {
             const relativeFile = relative(actualDir, file)
             const relativeFilePath = join(relativeDir, relativeFile)
-            return {
+            const data = {
                 path: relativeFilePath,
                 type: getRegistryType(relativeFilePath),
             }
+            if (config.content) {
+                Object.assign(data, {
+                    content: readFileSync(file, 'utf-8'),
+                })
+            }
+            return data
         }) as IRegistryItemFileSchema[],
     }
 
